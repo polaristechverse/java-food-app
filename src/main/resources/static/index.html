@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>QuickBite - Food Ordering</title>
+
+<style>
+
+body{
+font-family: 'Segoe UI',sans-serif;
+margin:0;
+background:#f4f4f4;
+}
+
+header{
+background:#ff5722;
+color:white;
+padding:15px;
+font-size:26px;
+font-weight:bold;
+text-align:center;
+}
+
+.container{
+width:1100px;
+margin:auto;
+padding:20px;
+}
+
+.menu-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:25px;
+}
+
+.food-card{
+background:white;
+border-radius:12px;
+overflow:hidden;
+box-shadow:0px 6px 15px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+
+.food-card:hover{
+transform:translateY(-5px);
+}
+
+.food-img{
+height:180px;
+background-size:cover;
+background-position:center;
+}
+
+.food-details{
+padding:15px;
+}
+
+.food-name{
+font-size:20px;
+font-weight:bold;
+}
+
+.price{
+color:#ff5722;
+font-weight:bold;
+margin:8px 0;
+}
+
+.controls{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+button{
+background:#ff5722;
+border:none;
+color:white;
+padding:7px 15px;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#e64a19;
+}
+
+.orders{
+margin-top:40px;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0px 5px 15px rgba(0,0,0,0.1);
+}
+
+.order-item{
+display:flex;
+justify-content:space-between;
+margin:10px 0;
+padding:10px;
+border-bottom:1px solid #eee;
+}
+
+.delete-btn{
+background:red;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+🍽️ QuickBite – Food Ordering
+</header>
+
+<div class="container">
+
+<h2>Popular Dishes</h2>
+
+<div id="menu" class="menu-grid"></div>
+
+<div class="orders">
+
+<h2>Your Orders</h2>
+
+<div id="orders"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const API="http://3.237.202.195:9090";
+
+const images={
+Pizza:"https://images.unsplash.com/photo-1593560708920-61dd98c46a4e",
+Burger:"https://images.unsplash.com/photo-1550547660-d9450f859349",
+Pasta:"https://images.unsplash.com/photo-1603133872878-684f208fb84b"
+};
+
+function loadFoods(){
+
+fetch(API+"/foods")
+.then(res=>res.json())
+.then(data=>{
+
+let menu=document.getElementById("menu");
+
+menu.innerHTML="";
+
+data.forEach(food=>{
+
+menu.innerHTML+=`
+
+<div class="food-card">
+
+<div class="food-img"
+style="background-image:url('${images[food.name]}')">
+</div>
+
+<div class="food-details">
+
+<div class="food-name">${food.name}</div>
+
+<div class="price">₹${food.price}</div>
+
+<div class="controls">
+
+<input type="number" id="qty${food.id}" value="1" min="1" style="width:60px">
+
+<button onclick="orderFood('${food.name}',${food.id})">
+
+Add
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+});
+
+}
+
+function orderFood(name,id){
+
+let qty=document.getElementById("qty"+id).value;
+
+fetch(API+"/order",{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+orderId:Math.floor(Math.random()*1000),
+
+foodName:name,
+
+quantity:qty
+
+})
+
+})
+
+.then(res=>res.text())
+
+.then(msg=>{
+
+alert(msg);
+
+loadOrders();
+
+});
+
+}
+
+function loadOrders(){
+
+fetch(API+"/orders")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+let orders=document.getElementById("orders");
+
+orders.innerHTML="";
+
+data.forEach(order=>{
+
+orders.innerHTML+=`
+
+<div class="order-item">
+
+<div>
+
+Order #${order.orderId}
+
+${order.foodName}
+
+(Qty:${order.quantity})
+
+</div>
+
+<button class="delete-btn"
+
+onclick="deleteOrder(${order.orderId})">
+
+Delete
+
+</button>
+
+</div>
+
+`;
+
+});
+
+});
+
+}
+
+function deleteOrder(id){
+
+fetch(API+"/order/"+id,{
+
+method:"DELETE"
+
+})
+
+.then(res=>res.text())
+
+.then(msg=>{
+
+alert(msg);
+
+loadOrders();
+
+});
+
+}
+
+loadFoods();
+
+loadOrders();
+
+</script>
+
+</body>
+
+</html>
